@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>House Cost Estimator</title>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="title">House Cost Estimator</h1>
+      <div class="controls">
+        <select id="regionSelect" title="Region"></select>
+        <button id="langBtn" class="lang-btn">EN</button>
+      </div>
+    </header>
+
+    <main class="card">
+      <form id="estimatorForm" class="grid" onsubmit="return false;">
+        <div>
+          <label id="labelLand">Land size</label>
+          <div class="row">
+            <input type="number" id="landSize" min="0" step="0.01" placeholder="e.g. 500" />
+            <select id="unit">
+              <option value="sqm">m²</option>
+              <option value="sqft">ft²</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label id="labelBuilt">Built area (optional)</label>
+          <input type="number" id="builtArea" min="0" step="0.1" placeholder="Leave empty to auto-calc" />
+        </div>
+
+        <div>
+          <label id="labelBeds">Bedrooms</label>
+          <input type="number" id="bedrooms" min="0" value="3" />
+        </div>
+
+        <div>
+          <label id="labelBaths">Bathrooms</label>
+          <input type="number" id="bathrooms" min="0" value="2" />
+        </div>
+
+        <div>
+          <label id="labelGarages">Garages</label>
+          <input type="number" id="garages" min="0" value="1" />
+        </div>
+
+        <div>
+          <label id="labelFloors">Floors</label>
+          <select id="floors">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="labelQuality">Finish quality</label>
+          <select id="quality">
+            <option value="basic">Basic</option>
+            <option value="standard" selected>Standard</option>
+            <option value="premium">Premium</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label id="labelNotes">Notes (optional)</label>
+          <input type="text" id="notes" />
+        </div>
+
+        <div class="full">
+          <button id="calculate" class="calculate-btn">Calculate estimate</button>
+        </div>
+      </form>
+
+      <div class="result full">
+        <div class="summary card">
+          <div class="muted" id="summaryRegion">Region: —</div>
+          <div class="big" id="totalEstimate">—</div>
+          <div class="muted" id="perSqm">— per m²</div>
+          <div style="height:10px"></div>
+          <div class="muted">Quick breakdown</div>
+          <div id="quickBreak"></div>
+        </div>
+
+        <div class="breakdown card">
+          <div class="muted">Inputs</div>
+          <div id="inputsList"></div>
+          <hr />
+          <div class="muted">Estimated cost by item</div>
+          <div id="breakdownList"></div>
+        </div>
+      </div>
+
+      <section class="card mt-6" id="materialsSection">
+        <h2 class="title">Materials Breakdown</h2>
+        <p class="desc">Estimated material quantities based on the built area and inputs.</p>
+        <div id="materialsList">Material estimates will appear here after calculation.</div>
+      </section>
+
+      <footer>
+        <div id="disclaimer">
+          This is a rough estimate. Get professional quotes for accuracy.
+        </div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
+
+
+
+CSS:
+:root {
+  --bg: #f6f8fb;
+  --card: #fff;
+  --accent: #2563eb;
+  --muted: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 100%);
+  padding: 28px;
+  color: #0f172a;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  margin-bottom: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+input[type="number"],
+input[type="text"],
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #e6e9ef;
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.result {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 12px;
+}
+
+.big {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.calculate-btn {
+  padding: 12px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lang-btn {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e6e9ef;
+  cursor: pointer;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.title {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+.desc {
+  margin: 0 0 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#materialsList p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.mt-6 {
+  margin-top: 18px;
+}
+
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .result {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+Java SCript:
+
+// ---------- UI STRINGS ----------
+const UI_STRINGS = {
+  en: {
+    title: "House Cost Estimator",
+    land: "Land size",
+    built: "Built area (optional)",
+    beds: "Bedrooms",
+    baths: "Bathrooms",
+    garages: "Garages",
+    floors: "Floors",
+    quality: "Finish quality",
+    notes: "Notes",
+    calc: "Calculate estimate",
+    regionLabel: "Region:"
+  },
+  fr: {
+    title: "Estimateur de Coût",
+    land: "Surface du terrain",
+    built: "Surface construite (optionnel)",
+    beds: "Chambres",
+    baths: "Salles de bains",
+    garages: "Garages",
+    floors: "Étages",
+    quality: "Qualité de finition",
+    notes: "Remarques",
+    calc: "Calculer",
+    regionLabel: "Région:"
+  },
+  es: {
+    title: "Estimador de Costos",
+    land: "Tamaño del terreno",
+    built: "Área construida (opcional)",
+    beds: "Dormitorios",
+    baths: "Baños",
+    garages: "Garajes",
+    floors: "Pisos",
+    quality: "Calidad de acabado",
+    notes: "Notas",
+    calc: "Calcular",
+    regionLabel: "Región:"
+  }
+};
+
+// ---------- REGIONS & CONSTANTS ----------
+const REGIONS = {
+  usa: { name: "United States", currency: "USD", base: 1600 },
+  canada: { name: "Canada", currency: "CAD", base: 1500 },
+  ghana: { name: "Ghana", currency: "GHS", base: 600 },
+  nigeria: { name: "Nigeria", currency: "NGN", base: 300000 },
+  india: { name: "India", currency: "INR", base: 50000 }
+};
+
+const QUALITY_MULT = { basic: 0.85, standard: 1.0, premium: 1.45 };
+const AREA_PER = { bed: 12, bath: 5, garage: 20, living: 30, kitchen: 12 };
+
+// ---------- DOM REFS ----------
+const regionSelect = document.getElementById("regionSelect");
+const langBtn = document.getElementById("langBtn");
+
+// populate regions dropdown
+for (const code in REGIONS) {
+  const opt = document.createElement("option");
+  opt.value = code;
+  opt.textContent = `${REGIONS[code].name} (${REGIONS[code].currency})`;
+  regionSelect.appendChild(opt);
+}
+regionSelect.value = "usa";
+
+// ---------- LANGUAGE ----------
+let LANG = "en";
+function setLanguage(lang) {
+  LANG = lang;
+  const s = UI_STRINGS[lang] || UI_STRINGS.en;
+  document.getElementById("title").textContent = s.title;
+  document.getElementById("labelLand").textContent = s.land;
+  document.getElementById("labelBuilt").textContent = s.built;
+  document.getElementById("labelBeds").textContent = s.beds;
+  document.getElementById("labelBaths").textContent = s.baths;
+  document.getElementById("labelGarages").textContent = s.garages;
+  document.getElementById("labelFloors").textContent = s.floors;
+  document.getElementById("labelQuality").textContent = s.quality;
+  document.getElementById("labelNotes").textContent = s.notes;
+  document.getElementById("calculate").textContent = s.calc;
+  langBtn.textContent = lang.toUpperCase();
+}
+setLanguage("en");
+langBtn.addEventListener("click", () => {
+  const order = ["en", "fr", "es"];
+  const next = order[(order.indexOf(LANG) + 1) % order.length];
+  setLanguage(next);
+});
+
+// ---------- HELPERS ----------
+function toSqm(val, unit) {
+  const n = Number(val) || 0;
+  return unit === "sqft" ? n * 0.092903 : n;
+}
+
+function money(val, cur) {
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(val);
+  } catch (e) {
+    return Math.round(val).toLocaleString() + " " + cur;
+  }
+}
+
+// ---------- MATERIALS GENERATOR ----------
+// Estimates material quantities from built area (sqm).
+// NOTE: these are simple rule-of-thumb estimates for early budgeting.
+function generateMaterials(builtSqm) {
+  const mats = [];
+  // ~55 bricks per m² of wall area (very rough). We approximate by built area.
+  mats.push({ name: "Bricks (approx)", qty: Math.max(0, Math.round(builtSqm * 55)) });
+  // cement bags per m² (rough)
+  mats.push({ name: "Cement bags (50kg)", qty: Math.max(0, Math.round(builtSqm * 0.6)) });
+  // steel reinforcement (kg)
+  mats.push({ name: "Steel (kg)", qty: Math.max(0, Math.round(builtSqm * 12)) });
+  // floor tiles (sqm) — assume a fraction of area (bathrooms/kitchen/living); we use 20% of area
+  mats.push({ name: "Tiles (sqm)", qty: Math.max(0, Math.round(builtSqm * 0.20)) });
+  // paint (liters) — 1.1 L per m² (very rough)
+  mats.push({ name: "Paint (liters)", qty: Math.max(0, Math.round(builtSqm * 1.1)) });
+  // timber (cubic meters) — for finishes/roof (very rough)
+  mats.push({ name: "Timber (m³)", qty: Math.max(0, (builtSqm * 0.02).toFixed(2)) });
+  return mats;
+}
+
+// ---------- MAIN CALC ----------
+document.getElementById("calculate").addEventListener("click", () => {
+  const landSize = Number(document.getElementById("landSize").value) || 0;
+  const unit = document.getElementById("unit").value;
+  const builtInput = Number(document.getElementById("builtArea").value);
+  const bedrooms = Number(document.getElementById("bedrooms").value) || 0;
+  const bathrooms = Number(document.getElementById("bathrooms").value) || 0;
+  const garages = Number(document.getElementById("garages").value) || 0;
+  const floors = Number(document.getElementById("floors").value) || 1;
+  const quality = document.getElementById("quality").value || "standard";
+  const notes = document.getElementById("notes").value || "-";
+  const region = regionSelect.value || "usa";
+
+  // convert land to sqm for checks (not used in material calc)
+  const landSqm = toSqm(landSize, unit);
+
+  // built area (sqm)
+  let builtAreaSqm;
+  if (builtInput > 0) {
+    builtAreaSqm = toSqm(builtInput, unit);
+  } else {
+    const singleFloor = bedrooms * AREA_PER.bed + bathrooms * AREA_PER.bath + garages * AREA_PER.garage + AREA_PER.living + AREA_PER.kitchen;
+    builtAreaSqm = Math.max(20, singleFloor) * floors;
+  }
+
+  // region costs
+  const regionInfo = REGIONS[region] || REGIONS.usa;
+  const costPerSqm = regionInfo.base * (QUALITY_MULT[quality] || 1.0);
+  const rawConstruction = costPerSqm * builtAreaSqm;
+  const finishes = rawConstruction * 0.08;
+  const contingency = rawConstruction * 0.07;
+  const professionalFees = rawConstruction * 0.08;
+  const totalEstimate = rawConstruction + finishes + contingency + professionalFees;
+
+  // quick breakdown UI updates
+  document.getElementById("summaryRegion").textContent = `${UI_STRINGS[LANG].regionLabel} ${regionInfo.name} (${regionInfo.currency})`;
+  document.getElementById("totalEstimate").textContent = money(totalEstimate, regionInfo.currency);
+  document.getElementById("perSqm").textContent = `${money(costPerSqm, regionInfo.currency)} / m² (est)`;
+
+  const builtPercent = landSqm > 0 ? (builtAreaSqm / landSqm) * 100 : null;
+  const qb = [
+    `Built area: ${Math.round(builtAreaSqm)} m²`,
+    `Base cost (x quality): ${money(costPerSqm, regionInfo.currency)} / m²`,
+    `Construction (raw): ${money(rawConstruction, regionInfo.currency)}`
+  ];
+  if (builtPercent !== null) qb.push(`Built vs land: ${Math.round(builtPercent)}%`);
+  document.getElementById("quickBreak").innerHTML = qb.map(x => `<div class="muted">${x}</div>`).join("");
+
+  // Inputs list
+  const inputs = [
+    `Land: ${landSize} ${unit}`,
+    `Built area used: ${Math.round(builtAreaSqm)} m²`,
+    `Bedrooms: ${bedrooms}`,
+    `Bathrooms: ${bathrooms}`,
+    `Garages: ${garages}`,
+    `Floors: ${floors}`,
+    `Quality: ${quality}`,
+    `Notes: ${notes}`
+  ];
+  document.getElementById("inputsList").innerHTML = inputs.map(i => `<div>${i}</div>`).join("");
+
+  // Item breakdown (simple items)
+  const breakdownItems = [
+    { label: "Construction (raw)", value: rawConstruction },
+    { label: "Finishes", value: finishes },
+    { label: "Professional fees", value: professionalFees },
+    { label: "Contingency", value: contingency }
+  ];
+  document.getElementById("breakdownList").innerHTML = breakdownItems.map(it => `<div style="display:flex;justify-content:space-between;padding:6px 0"><div>${it.label}</div><div><strong>${money(it.value, regionInfo.currency)}</strong></div></div>`).join("");
+
+  // materials
+  const materials = generateMaterials(builtAreaSqm);
+  const matDiv = document.getElementById("materialsList");
+  matDiv.innerHTML = materials.map(m => `<p><strong>${m.name}:</strong> ${m.qty}</p>`).join("");
+
+  // disclaimer/warning
+  const disc = document.getElementById("disclaimer");
+  if (builtPercent !== null && builtPercent > 90) {
+    disc.textContent = 'Warning: built area is very close to or larger than the land area. Check local zoning rules.';
+  } else {
+    disc.textContent = 'This is a rough estimator for early budgeting. Professional quotes required for final costs.';
+  }
+});
+
+// initialize default sample inputs (optional)
+document.getElementById("landSize").value = 500;
+document.getElementById("bedrooms").value = 3;
+document.getElementById("bathrooms").value = 2;
+document.getElementById("garages").value = 1;
